@@ -94,7 +94,16 @@
         document.getElementById("st-tools").textContent = tools.tools.length;
         document.getElementById("stats").hidden = false;
 
-        const latest = (pubs.sections[0]?.items || []).slice(0, 3);
+        // Pick the three newest items across every publications section
+        // (highlighted papers and invited reviews alike): newest year first;
+        // within a year, items with a later "added" date (set by the site
+        // manager) come first; items without one keep their list order.
+        const latest = pubs.sections
+          .flatMap(s => s.items || [])
+          .map((p, order) => ({ p, order, yr: parseInt(p.year, 10) || 0, added: p.added || "" }))
+          .sort((a, b) => (b.yr - a.yr) || b.added.localeCompare(a.added) || (a.order - b.order))
+          .slice(0, 3)
+          .map(x => x.p);
         if (latest.length) {
           document.getElementById("recent-grid").innerHTML = latest.map(p => `
             <a class="card pub reveal" href="${esc(p.link)}" target="_blank" rel="noopener">

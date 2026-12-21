@@ -490,7 +490,11 @@ function pubForm(si, i) {
     { key: "link", label: "Link URL (PubMed / journal)", placeholder: "https://pubmed.ncbi.nlm.nih.gov/…" },
     { key: "pdfFile", label: "…or upload the PDF instead", type: "file", accept: "application/pdf", help: "If you upload a PDF, it overrides the URL above." },
   ], it ? { ...it, imageFile: it.image, pdfFile: "" } : null, async (v) => {
-    const out = { caption: v.caption, year: v.year };
+    // "added" records when the article first went on the site; the home page
+    // uses it to decide which items are the latest. Editing keeps the original date.
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const out = { caption: v.caption, year: v.year, added: it?.added || today };
     out.image = v.imageFile?.__file ? await stageUpload(v.imageFile.__file, FOLDERS.pubs) : (it?.image || "");
     if (!out.image) throw new Error("Please choose a cover image.");
     if (v.pdfFile?.__file) out.link = await stageUpload(v.pdfFile.__file, FOLDERS.pubs);
